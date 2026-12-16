@@ -1,10 +1,9 @@
 # World Connector
 
-Implement exactly the screenshot and nothing else
-
 This project was built with [Lovable](https://lovable.dev).
 
 # Maqueta navegable : https://elveromero.github.io/world-connector-26-Initial-MockUP/#contacto-humano
+
 
 ## Build with Lovable
 
