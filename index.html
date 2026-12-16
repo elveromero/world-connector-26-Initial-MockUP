@@ -1,516 +1,256 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Maqueta UX - Asistente IA | World Connector 26</title>
-  <style>
-    :root {
-      --bg-app: #0f172a;
-      --bg-panel: #1e293b;
-      --bg-card: #334155;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0284c7;
-      --border: #475569;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --error: #ef4444;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg-app);
-      color: var(--text-main);
-      line-height: 1.5;
-      padding: 2rem 1rem;
-      display: flex;
-      justify-content: center;
-    }
-
-    .container {
-      max-width: 1100px;
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 1.5rem;
-    }
-
-    @media (max-width: 850px) {
-      .container {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Encabezado y Navegación de Estados (CSS puro) */
-    header {
-      grid-column: 1 / -1;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .repo-links a {
-      color: var(--accent);
-      text-decoration: none;
-      font-size: 0.85rem;
-      margin-left: 1rem;
-    }
-
-    .repo-links a:hover {
-      text-decoration: underline;
-    }
-
-    /* Controladores de Pestañas ocultos */
-    input[type="radio"] {
-      display: none;
-    }
-
-    .state-tabs {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .state-tabs label {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      padding: 0.5rem 1rem;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
-      transition: all 0.2s;
-    }
-
-    .state-tabs label:hover {
-      border-color: var(--accent);
-    }
-
-    /* Lógica de visualización de estados */
-    #tab-vacio:checked ~ .main-chat .state-tabs label[for="tab-vacio"],
-    #tab-cargando:checked ~ .main-chat .state-tabs label[for="tab-cargando"],
-    #tab-respuesta:checked ~ .main-chat .state-tabs label[for="tab-respuesta"],
-    #tab-error:checked ~ .main-chat .state-tabs label[for="tab-error"] {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
-    }
-
-    .view-panel {
-      display: none;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      min-height: 460px;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-    }
-
-    #tab-vacio:checked ~ .main-chat #view-vacio,
-    #tab-cargando:checked ~ .main-chat #view-cargando,
-    #tab-respuesta:checked ~ .main-chat #view-respuesta,
-    #tab-error:checked ~ .main-chat #view-error {
-      display: flex;
-    }
-
-    /* Aviso de límites siempre visible */
-    .limits-banner {
-      background: rgba(245, 158, 11, 0.15);
-      border-bottom: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fcd34d;
-      padding: 0.65rem 1rem;
-      font-size: 0.8rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    /* Contenido del Chat */
-    .chat-body {
-      padding: 1.5rem;
-      flex-grow: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .empty-state {
-      text-align: center;
-      margin: auto;
-      max-width: 400px;
-    }
-
-    .suggestions {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      margin-top: 1rem;
-    }
-
-    .suggestion-pill {
-      background: var(--bg-card);
-      padding: 0.6rem 1rem;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      border: 1px solid var(--border);
-      text-align: left;
-    }
-
-    /* Burbujas de mensajes */
-    .msg {
-      max-width: 85%;
-      padding: 0.9rem 1.1rem;
-      border-radius: 10px;
-      font-size: 0.92rem;
-    }
-
-    .msg-user {
-      background: var(--accent);
-      color: #0f172a;
-      align-self: flex-end;
-      font-weight: 500;
-    }
-
-    .msg-ai {
-      background: var(--bg-card);
-      align-self: flex-start;
-      border: 1px solid var(--border);
-    }
-
-    .source-tag {
-      display: inline-block;
-      margin-top: 0.6rem;
-      padding: 0.25rem 0.6rem;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      border-radius: 4px;
-      font-size: 0.75rem;
-    }
-
-    /* Estado Cargando (Skeleton / Pulse) */
-    .loader-box {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-
-    .dot-pulse {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      animation: pulse 1.2s infinite ease-in-out;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 0.3; transform: scale(0.8); }
-      50% { opacity: 1; transform: scale(1.2); }
-    }
-
-    /* Estado Error Honesto */
-    .msg-error {
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid var(--error);
-      color: #fca5a5;
-    }
-
-    /* Barra inferior y Salida a Humano */
-    .chat-footer {
-      padding: 1rem;
-      background: rgba(15, 23, 42, 0.6);
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .input-mock {
-      display: flex;
-      gap: 0.5rem;
-    }
-
-    .input-mock input {
-      flex-grow: 1;
-      background: var(--bg-app);
-      border: 1px solid var(--border);
-      padding: 0.6rem 1rem;
-      border-radius: 6px;
-      color: var(--text-main);
-    }
-
-    .btn-send {
-      background: var(--accent);
-      color: #0f172a;
-      border: none;
-      padding: 0 1.2rem;
-      border-radius: 6px;
-      font-weight: 600;
-    }
-
-    .human-handoff {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .btn-human {
-      color: var(--text-main);
-      background: transparent;
-      border: 1px solid var(--border);
-      padding: 0.35rem 0.75rem;
-      border-radius: 6px;
-      text-decoration: none;
-      font-size: 0.8rem;
-      transition: background 0.2s;
-    }
-
-    .btn-human:hover {
-      background: var(--bg-card);
-    }
-
-    /* Panel Lateral: Flujo e Iteración con otro equipo */
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-
-    .doc-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem;
-    }
-
-    .doc-card h3 {
-      font-size: 1rem;
-      margin-bottom: 0.75rem;
-      color: var(--accent);
-    }
-
-    .flow-steps {
-      list-style: none;
-      font-size: 0.85rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-    }
-
-    .flow-steps li {
-      padding-left: 1rem;
-      border-left: 2px solid var(--accent);
-    }
-
-    .changelog-item {
-      font-size: 0.83rem;
-      margin-bottom: 0.85rem;
-      padding-bottom: 0.85rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .changelog-item:last-child {
-      margin-bottom: 0;
-      padding-bottom: 0;
-      border-bottom: none;
-    }
-
-    .badge-fix {
-      background: rgba(34, 197, 94, 0.2);
-      color: #86efac;
-      padding: 0.15rem 0.45rem;
-      border-radius: 4px;
-      font-size: 0.72rem;
-      font-weight: 600;
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maqueta UX Navegable — Asistente IA | WORLD CONNECTOR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
 </head>
+  
 <body>
-
-  <div class="container">
-    <header>
-      <div>
-        <h1>World Connector 26 — Asistente IA</h1>
-        <p style="color: var(--text-muted); font-size: 0.9rem;">Maqueta UX navegable y flujo de interacción (Tarea 1)</p>
-      </div>
-      <div class="repo-links">
-        <a href="https://preview--world-connector-26.lovable.app/inicio" target="_blank">App en Lovable ↗</a>
-        <a href="https://github.com/elveromero/world-connector-26" target="_blank">Repositorio GitHub ↗</a>
-      </div>
-    </header>
-
-    <!-- Selectores de estado navegables -->
-    <input type="radio" name="ui-state" id="tab-respuesta" checked>
-    <input type="radio" name="ui-state" id="tab-vacio">
-    <input type="radio" name="ui-state" id="tab-cargando">
-    <input type="radio" name="ui-state" id="tab-error">
-
-    <main class="main-chat">
-      <div class="state-tabs" role="tablist">
-        <label for="tab-vacio">1. Estado Vacío</label>
-        <label for="tab-cargando">2. Estado Cargando</label>
-        <label for="tab-respuesta">3. Estado Respuesta + Fuente</label>
-        <label for="tab-error">4. Estado Error Honesto</label>
-      </div>
-
-      <!-- VISTA 1: ESTADO VACÍO -->
-      <section class="view-panel" id="view-vacio">
-        <div class="limits-banner">
-          <span>⚠️</span>
-          <span><strong>Aviso de límites:</strong> Este asistente solo responde con base en la documentación oficial de World Connector 26. No realiza trámites bancarios ni asesoría legal.</span>
-        </div>
-        <div class="chat-body">
-          <div class="empty-state">
-            <h2>¿En qué puedo ayudarte hoy?</h2>
-            <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 0.4rem;">Selecciona una consulta rápida o escribe tu pregunta abajo.</p>
-            <div class="suggestions">
-              <div class="suggestion-pill">💡 ¿Cómo conecto mi cuenta al nodo regional?</div>
-              <div class="suggestion-pill">📄 ¿Cuáles son los requisitos de verificación?</div>
-            </div>
-          </div>
-        </div>
-        <div class="chat-footer">
-          <div class="input-mock">
-            <input type="text" placeholder="Escribe tu consulta aquí..." disabled>
-            <button class="btn-send">Enviar</button>
-          </div>
-          <div class="human-handoff">
-            <span>¿Necesitas ayuda personalizada?</span>
-            <a href="#contacto-humano" class="btn-human">👤 Hablar con una persona</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- VISTA 2: ESTADO CARGANDO -->
-      <section class="view-panel" id="view-cargando">
-        <div class="limits-banner">
-          <span>⚠️</span>
-          <span><strong>Aviso de límites:</strong> Este asistente solo responde con base en la documentación oficial de World Connector 26. No realiza trámites bancarios ni asesoría legal.</span>
-        </div>
-        <div class="chat-body">
-          <div class="msg msg-user">
-            ¿Cuáles son los horarios de soporte técnico y tiempos de respuesta?
-          </div>
-          <div class="msg msg-ai loader-box">
-            <div class="dot-pulse"></div>
-            <span>Consultando base de conocimiento de World Connector 26...</span>
-          </div>
-        </div>
-        <div class="chat-footer">
-          <div class="input-mock">
-            <input type="text" placeholder="Esperando respuesta..." disabled>
-            <button class="btn-send" style="opacity: 0.5;">Enviar</button>
-          </div>
-          <div class="human-handoff">
-            <span>¿La respuesta tarda demasiado?</span>
-            <a href="#contacto-humano" class="btn-human">👤 Hablar con una persona</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- VISTA 3: ESTADO RESPUESTA CON FUENTE -->
-      <section class="view-panel" id="view-respuesta">
-        <div class="limits-banner">
-          <span>⚠️</span>
-          <span><strong>Aviso de límites:</strong> Este asistente solo responde con base en la documentación oficial de World Connector 26. No realiza trámites bancarios ni asesoría legal.</span>
-        </div>
-        <div class="chat-body">
-          <div class="msg msg-user">
-            ¿Cuáles son los horarios de soporte técnico y tiempos de respuesta?
-          </div>
-          <div class="msg msg-ai">
-            <p>El soporte técnico opera de <strong>lunes a viernes de 8:00 a.m. a 6:00 p.m. (GMT-5)</strong>. El tiempo promedio de primera respuesta para incidencias estándar es de <strong>2 horas hábiles</strong>.</p>
-            <div class="source-tag">📚 Fuente: Manual Operativo WC-26, Sección 4.2 (Act. 2026)</div>
-          </div>
-        </div>
-        <div class="chat-footer">
-          <div class="input-mock">
-            <input type="text" placeholder="Haz una pregunta de seguimiento...">
-            <button class="btn-send">Enviar</button>
-          </div>
-          <div class="human-handoff">
-            <span>¿La respuesta no resolvió tu caso?</span>
-            <a href="#contacto-humano" class="btn-human">👤 Hablar con una persona</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- VISTA 4: ESTADO ERROR HONESTO -->
-      <section class="view-panel" id="view-error">
-        <div class="limits-banner">
-          <span>⚠️</span>
-          <span><strong>Aviso de límites:</strong> Este asistente solo responde con base en la documentación oficial de World Connector 26. No realiza trámites bancarios ni asesoría legal.</span>
-        </div>
-        <div class="chat-body">
-          <div class="msg msg-user">
-            ¿Pueden aprobar mi reembolso por la factura #9042 hoy mismo?
-          </div>
-          <div class="msg msg-ai msg-error">
-            <p><strong>No tengo acceso a tu facturación ni autorización para aprobar reembolsos.</strong></p>
-            <p style="margin-top: 0.4rem; font-size: 0.85rem;">Para evitar darte información incorrecta, te recomiendo transferir este caso directamente a nuestro equipo de soporte humano con tu número de factura.</p>
-          </div>
-        </div>
-        <div class="chat-footer">
-          <div class="input-mock">
-            <input type="text" placeholder="Escribe otra consulta...">
-            <button class="btn-send">Enviar</button>
-          </div>
-          <div class="human-handoff" style="background: rgba(239,68,68,0.1); padding: 0.4rem 0.6rem; border-radius: 6px;">
-            <span style="color: #fca5a5;">Acción recomendada:</span>
-            <a href="#contacto-humano" class="btn-human" style="border-color: var(--error); color: #fff;">👤 Transferir a un agente ahora</a>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- Columna Lateral: Flujo e Iteración -->
+  <div class="app-shell">
+    <!-- BARRA LATERAL -->
     <aside class="sidebar">
-      <div class="doc-card">
-        <h3>Flujo de Interacción</h3>
-        <ol class="flow-steps">
-          <li><strong>Inicio (Vacío):</strong> Lectura de límites + prompts sugeridos.</li>
-          <li><strong>Consulta:</strong> Usuario envía pregunta libre o sugerida.</li>
-          <li><strong>Procesamiento (Cargando):</strong> Feedback visual inmediato mientras busca en la base.</li>
-          <li><strong>Resolución:</strong> Entrega respuesta verificada con etiqueta de <em>Fuente</em> o dispara <em>Error Honesto</em>.</li>
-          <li><strong>Escalamiento:</strong> Botón persistente en el footer para derivar a humano.</li>
-        </ol>
+      <div>
+        <div class="brand">
+          <svg width="38" height="38" viewBox="0 0 80 80" aria-hidden="true">
+            <rect width="80" height="80" rx="40" fill="#24463f" />
+            <g fill="none" stroke="#e2d9b6" stroke-width="2">
+              <circle cx="40" cy="40" r="25" />
+              <ellipse cx="40" cy="40" rx="12" ry="25" />
+              <path d="M15 40h50M20 26q20 12 40 0M20 54q20-12 40 0" />
+            </g>
+            <circle cx="61" cy="24" r="5" fill="#e2d9b6" />
+            <circle cx="19" cy="55" r="4" fill="#e2d9b6" />
+          </svg>
+          <div>
+            <div class="brand-name">WORLD<br />CONNECTOR</div>
+            <div class="brand-caption">DIÁLOGO · DIPLOMACIA · PAZ</div>
+          </div>
+        </div>
+
+        <nav class="nav-group" aria-label="Navegación principal">
+          <a href="#estado-vacio" class="nav-item">Inicio institucional</a>
+          <a href="#flujo-estados" class="nav-item active">Asistente de IA</a>
+          <a href="#iteracion-equipo" class="nav-item">Pruebas y mejoras UX</a>
+          <a href="#hablar-con-persona" class="nav-item">Contacto con asesor humano</a>
+        </nav>
       </div>
 
-      <div class="doc-card">
-        <h3>Corregido tras prueba con otro equipo</h3>
-        <div class="changelog-item">
-          <span class="badge-fix">Mejora 1: Visibilidad de límites</span>
-          <p style="margin-top: 0.3rem; color: var(--text-muted);">El equipo evaluador no vio los límites porque estaban en el pie de página. Se movieron a un <strong>banner fijo superior</strong>.</p>
-        </div>
-        <div class="changelog-item">
-          <span class="badge-fix">Mejora 2: Salida a humano</span>
-          <p style="margin-top: 0.3rem; color: var(--text-muted);">Antes solo aparecía al fallar. Ahora el botón <em>"Hablar con una persona"</em> está disponible en todos los estados.</p>
-        </div>
-        <div class="changelog-item">
-          <span class="badge-fix">Mejora 3: Error honesto vs. alucinación</span>
-          <p style="margin-top: 0.3rem; color: var(--text-muted);">Ante preguntas fuera de alcance (reembolsos), se rediseñó el mensaje para admitir el límite y resaltar el botón de transferencia.</p>
-        </div>
+      <!-- SALIDA SIEMPRE VISIBLE PARA HABLAR CON UNA PERSONA -->
+      <div class="human-escalation-card">
+        <h3>¿Requieres criterio humano?</h3>
+        <p>Si tu consulta involucra decisiones diplomáticas críticas o información reservada, escala el caso a un especialista.</p>
+        <a href="#hablar-con-persona" class="btn-human">Hablar con una persona →</a>
       </div>
     </aside>
-  </div>
 
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">TALLER UX · MAQUETA INICIAL NAVEGABLE (HTML + CSS)</div>
+          <strong style="font-size: 14px; color: var(--primary);">Flujo de interacción del Asistente WORLD CONNECTOR</strong>
+        </div>
+        <div class="topbar-links">
+          <a href="https://world-connector-26.lovable.app" target="_blank" rel="noopener">App en vivo ↗</a>
+          <a href="https://lovable.dev/projects/323fcb15-3e6a-413e-b72d-2bdfcd67b80c" target="_blank" rel="noopener">Proyecto Lovable ↗</a>
+        </div>
+      </header>
+
+      <div class="workspace" id="flujo-estados">
+        <!-- AVISO DE LÍMITES EN LUGAR VISIBLE (ENCIMA DEL ÁREA DE INTERACCIÓN) -->
+        <section class="limits-banner" role="note" aria-label="Aviso de límites del asistente">
+          <div>
+            <strong>Aviso de alcance y límites del asistente de IA</strong>
+            <p>
+              Herramienta de apoyo técnico y analítico (modelo principal: <b>Baidu ERNIE-5.5-Flash-Preview</b>). No sustituye asesoría jurídica, diplomática o política profesional, ni cuenta con base documental interna (RAG) cargada. <b>No ingreses información clasificada ni datos sensibles.</b>
+            </p>
+          </div>
+          <a href="#hablar-con-persona">Escalar a asesor humano</a>
+        </section>
+
+        <!-- SELECTOR DE ESTADOS NAVEGABLE EN CSS PURO -->
+        <input class="state-radio" type="radio" name="ux-state" id="st-vacio" />
+        <input class="state-radio" type="radio" name="ux-state" id="st-cargando" />
+        <input class="state-radio" type="radio" name="ux-state" id="st-respuesta" checked />
+        <input class="state-radio" type="radio" name="ux-state" id="st-error" />
+
+        <div class="state-switcher" role="tablist" aria-label="Estados de interfaz">
+          <span>Explorar estado de interfaz:</span>
+          <label for="st-vacio">1. Estado Vacío</label>
+          <label for="st-cargando">2. Estado Cargando</label>
+          <label for="st-respuesta">3. Respuesta + Fuente + Error Honesto</label>
+          <label for="st-error">4. Estado Error</label>
+        </div>
+
+        <!-- PANEL 1: ESTADO VACÍO -->
+        <section class="panel panel-vacio" id="estado-vacio">
+          <div class="hero-cover">
+            <div class="cover-tag">ASESORÍA POLÍTICA &amp; CONSTRUCCIÓN DE PAZ</div>
+            <h1>Inteligencia estratégica para la construcción de paz.</h1>
+            <p>Selecciona un eje temático o formula tu consulta institucional. Cada análisis diferencia hechos documentados, interpretaciones y límites de verificación.</p>
+          </div>
+
+          <div class="eyebrow">EJES DE CONSULTA SUGERIDOS (ESTADO INICIAL SIN MENSAJES)</div>
+          <div class="topic-grid">
+            <div class="topic-card">
+              <strong>Procesos de paz</strong>
+              <small>Etapas fundamentales para diseñar un proceso inclusivo.</small>
+            </div>
+            <div class="topic-card">
+              <strong>Negociación y mediación</strong>
+              <small>Condiciones que favorecen una facilitación política neutral.</small>
+            </div>
+            <div class="topic-card">
+              <strong>Justicia transicional</strong>
+              <small>Articulación de verdad, justicia, reparación y no repetición.</small>
+            </div>
+            <div class="topic-card">
+              <strong>Experiencias comparadas</strong>
+              <small>Lecciones verificables de Colombia e Irlanda del Norte.</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 2: ESTADO CARGANDO -->
+        <section class="panel panel-cargando">
+          <div class="msg-user" style="margin-bottom: 16px;">
+            ¿Cuáles son los acuerdos de paz vigentes más relevantes y qué mecanismos de verificación internacional utilizan?
+          </div>
+          <div class="loading-box" aria-live="polite">
+            <div class="eyebrow" style="color: var(--primary); margin-bottom: 10px;">
+              ● CONSULTANDO FUENTES OFICIALES Y PREPARANDO SÍNTESIS IMPARCIAL…
+            </div>
+            <div class="pulse-bar" style="width: 92%;"></div>
+            <div class="pulse-bar" style="width: 78%;"></div>
+            <div class="pulse-bar" style="width: 60%;"></div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
+              Tiempo estimado con Baidu ERNIE-5.5-Flash-Preview: ~7.2 s · Contrastando jerarquía de fuentes (ONU, PA-X, UN Peacemaker).
+            </p>
+          </div>
+        </section>
+
+        <!-- PANEL 3: ESTADO RESPUESTA (PREGUNTA + RESPUESTA CON FUENTE + ERROR HONESTO) -->
+        <section class="panel panel-respuesta">
+          <div class="chat-thread">
+            <!-- Pregunta del usuario -->
+            <div class="msg-user">
+              <strong>Consulta institucional:</strong> ¿Qué mecanismos internacionales respaldan la verificación del Acuerdo Final de Paz en Colombia y cuál es el estado exacto de las mesas activas hoy?
+            </div>
+
+            <!-- Respuesta con fuente verificable -->
+            <div class="msg-ai">
+              <div class="msg-ai-header">
+                <span class="eyebrow" style="color: var(--primary);">ASESOR WORLD CONNECTOR · RESPUESTA VERIFICADA</span>
+                <span style="font-size: 11px; color: var(--text-muted);">Neutralidad verificada · Revisión profesional recomendada</span>
+              </div>
+
+              <h3>1. Mecanismos internacionales de verificación (Hechos documentados)</h3>
+              <p>
+                El Acuerdo Final de Paz de 2016 contempla un componente internacional de acompañamiento y verificación liderado por la <strong>Misión de Verificación de las Naciones Unidas en Colombia</strong> (mandatada por el Consejo de Seguridad de la ONU), encargada de verificar la reincorporación política, económica y social, así como las garantías de seguridad y la implementación de sanciones propias de la JEP.
+              </p>
+
+              <a class="source-box" href="https://peacemaker.un.org/" target="_blank" rel="noopener">
+                <span><strong>Fuente primaria:</strong> UN Peacemaker &amp; Consejo de Seguridad de la ONU — Mandato de la Misión de Verificación en Colombia</span>
+                <span>Abrir fuente ↗</span>
+              </a>
+
+              <a class="source-box" href="https://www.peaceagreements.org/" target="_blank" rel="noopener">
+                <span><strong>Base académica:</strong> PA-X Peace Agreements Database (Universidad de Edimburgo) — Registro documental de acuerdos</span>
+                <span>Abrir fuente ↗</span>
+              </a>
+
+              <!-- ERROR HONESTO (RECONOCIMIENTO EXPLÍCITO DE LÍMITE Y CORTE TEMPORAL) -->
+              <div class="honest-error-box" role="status">
+                <strong>2. Error honesto / Límite de verificación en tiempo real:</strong>
+                No dispongo de acceso directo en vivo a los comunicados emitidos hoy en las mesas de negociación activas, ni cuento con una base documental interna cargada en esta sesión. Para evitar presentar información desactualizada o no verificada sobre el estado operativo diario de los ceses al fuego vigentes, te recomiendo contrastar el último boletín oficial o escalar la consulta a nuestro equipo humano.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 4: ESTADO ERROR -->
+        <section class="panel panel-error">
+          <div class="system-error-box" role="alert">
+            <h3>No fue posible completar el análisis en este momento</h3>
+            <p>
+              El proveedor del modelo gratuito excedió el límite de solicitudes por minuto (Rate Limit / HTTP 429) o se interrumpió la conexión durante el flujo. Tu consulta no se perdió y permanece en el historial.
+            </p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <label for="st-cargando" style="background: var(--danger); color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">
+                Reintentar consulta
+              </label>
+              <a href="#hablar-con-persona" style="background: #fff; color: var(--primary); border: 1px solid var(--border); padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none;">
+                Continuar con un asesor humano
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- COMPOSITOR DE CONSULTAS -->
+        <div class="composer-mock">
+          <input type="text" value="¿Cómo diseñar un mecanismo de verificación imparcial en un cese al fuego bilateral?" aria-label="Campo de consulta" readonly />
+          <div class="composer-footer">
+            <span>No introduzcas información clasificada ni datos personales sensibles.</span>
+            <span class="badge-model">Modelo: Baidu ERNIE-5.5-Flash-Preview (Free)</span>
+          </div>
+        </div>
+
+        <!-- LO QUE SE CORRIGIÓ DESPUÉS DE PROBARLA CON OTRO EQUIPO -->
+        <section class="qa-log" id="iteracion-equipo">
+          <h2>Registro de correcciones tras pruebas cruzadas con otro equipo</h2>
+          <p>Hallazgos detectados durante la validación con usuarios pares y ajustes incorporados en la interfaz y política del asistente:</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Hallazgo en prueba con otro equipo</th>
+                <th>Riesgo UX / Epistémico</th>
+                <th>Corrección aplicada en WORLD CONNECTOR</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Enlaces sin síntesis analítica</strong><br />El asistente devolvía URLs oficiales (ONU, OHR) sin explicar ni contextualizar los hallazgos.</td>
+                <td>Alta carga cognitiva para el usuario; obligaba a abrir todos los enlaces para entender la respuesta.</td>
+                <td>Se estructuró la respuesta en bloques claros (<em>Hechos documentados</em> + <em>Fuentes verificables</em> + <em>Límites</em>) acompañando cada enlace con síntesis imparcial.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Aviso de límites poco visible</strong><br />La advertencia legal estaba solo al pie del compositor y pasaba desapercibida antes de escribir.</td>
+                <td>Usuarios ingresaban consultas sensibles o asumían criterio jurídico definitivo.</td>
+                <td>Se elevó el <strong>Aviso de alcance y límites</strong> a un banner superior fijo de alto contraste y se bloqueó el envío de datos sensibles.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Falsa seguridad ante datos recientes</strong><br />Modelos ligeros inventaban fechas o acuerdos inexistentes (ej. anacronismos en tratados).</td>
+                <td>Alucinación factual grave en contextos diplomáticos.</td>
+                <td>Se seleccionó <strong>Baidu ERNIE-5.5-Flash-Preview</strong> (3.85/5 en matriz ponderada) y se diseñó el bloque de <strong>Error Honesto</strong> cuando no hay verificación en vivo.</td>
+              </tr>
+              <tr>
+                <td><strong>4. Falta de salida directa a humano</strong><br />Cuando el asistente declaraba insuficiencia de fuentes, el usuario no sabía cómo escalar el caso.</td>
+                <td>Callejón sin salida en la experiencia de usuario.</td>
+                <td>Se añadió un botón persistente <strong>«Hablar con una persona»</strong> en la barra lateral, en el banner de límites y en las tarjetas de error.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- SALIDA PARA HABLAR CON UNA PERSONA -->
+        <section class="human-contact-section" id="hablar-con-persona">
+          <div>
+            <div class="eyebrow">ESCALAMIENTO A EQUIPO PROFESIONAL</div>
+            <h3>Contacto institucional con un asesor humano</h3>
+            <p>
+              Para casos que requieran confidencialidad diplomática, análisis jurídico vinculante o acompañamiento presencial, deriva tu solicitud directamente a nuestro equipo especialista (<code>notifications@worldconnector.com</code>).
+            </p>
+          </div>
+          <a href="https://world-connector-26.lovable.app/contacto" target="_blank" rel="noopener" class="btn-human" style="width: auto; padding: 11px 18px;">
+            Abrir formulario de asesoría humana ↗
+          </a>
+        </section>
+      </div>
+    </main>
+  </div>
 </body>
 </html>
